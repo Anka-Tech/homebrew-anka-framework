@@ -1,0 +1,28 @@
+#!/bin/sh
+# Lint and audit the cask against this working tree before pushing: sh script/conferir
+set -eu
+
+fail(){ echo "FAIL conferir: $*" >&2; exit 1; }
+
+command -v brew >/dev/null 2>&1 || fail "brew não encontrado no PATH"
+
+repo=$(cd "$(dirname "$0")/.." && pwd -P)
+tap=anka-tech/anka-framework
+tap_dir="$(brew --repository)/Library/Taps/anka-tech/homebrew-anka-framework"
+
+linked=
+if [ -e "$tap_dir" ]; then
+  [ "$(cd "$tap_dir" && pwd -P)" = "$repo" ] || fail "o tap $tap já está instalado fora deste repo; rode brew untap $tap e repita"
+else
+  mkdir -p "$(dirname "$tap_dir")"
+  ln -s "$repo" "$tap_dir"
+  linked=1
+fi
+# shellcheck disable=SC2064
+[ -z "$linked" ] || trap "rm -f '$tap_dir'" EXIT
+
+ruby -c "$repo/Casks/anka.rb" >/dev/null || fail "Casks/anka.rb com erro de sintaxe"
+brew style "$tap" || fail "brew style reprovou"
+brew trust --cask "$tap/anka" || fail "brew trust reprovou"
+brew audit --cask --online "$tap/anka" || fail "brew audit reprovou"
+echo "OK conferir"
