@@ -15,5 +15,12 @@ cask "anka" do
     regex(%r{installer/([^/"]+)/}i)
   end
 
-  binary "anka-setup_darwin_#{arch}", target: "anka-setup"
+  # Homebrew 7 stages an extensionless download under the version, not the URL name.
+  preflight do
+    staged = Dir["#{staged_path}/*"].reject { |f| File.basename(f) == "anka-setup" }
+    FileUtils.mv staged.first, "#{staged_path}/anka-setup" if staged.size == 1
+    FileUtils.chmod 0755, "#{staged_path}/anka-setup"
+  end
+
+  binary "anka-setup"
 end
