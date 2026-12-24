@@ -1,9 +1,9 @@
 cask "anka" do
   arch arm: "arm64", intel: "amd64"
 
-  version "0.2.0-rc.8"
-  sha256 arm:   "eeffc83093f3a6b9f7119812e9b6218997f0887f92235cb03218d7cc55f23114",
-         intel: "5e24a11c1ce4bf8d16f9813e8d843fe800bd67da57dfabc30fbdc0e23d3ec586"
+  version "0.2.0-rc.10"
+  sha256 arm:   "d4c8dd3b1d8ec782c7a171ad5ae4602fe485d3483585afb2390934e77dfcdc10",
+         intel: "d1294cfa03bad23dc2c92ae1ebc13b187e9df593e25f7959962b2aa27602e129"
 
   url "https://cli.ankatech.com.br/installer/#{version}/anka-setup_darwin_#{arch}"
   name "Anka"
